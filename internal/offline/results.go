@@ -102,6 +102,12 @@ func findCheckByName(r *formatters.UserResponse, name string) (formatters.CheckE
 	return formatters.CheckExecutionInfo{}, false
 }
 
+// RemoveCheckResult drops c from r and recalculates Passed.
+func RemoveCheckResult(r *formatters.UserResponse, c check.Check) {
+	removeCheckByName(r, c.Name())
+	r.Passed = len(r.Results.Failed) == 0 && len(r.Results.Errors) == 0
+}
+
 // ApplyCheckResult removes any prior entry for c from r, inserts a fresh one
 // reflecting the outcome of revalidating c, and recalculates the top-level
 // Passed field. Generic over any check.Check for reuse by future checks.
