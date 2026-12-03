@@ -367,7 +367,8 @@ func (p *DeployableByOlmCheck) setUp(ctx context.Context, operatorData *operator
 
 	dockerconfig := p.dockerConfig
 	if len(dockerconfig) != 0 {
-		// the user provided a dockerConfig to pass through for use with scorecard.
+		// the user provided a dockerConfig to use when pulling the operator
+		// images from a private registry.
 		content, err := p.readFileAsByteArray(dockerconfig)
 		if err != nil {
 			//coverage:ignore
