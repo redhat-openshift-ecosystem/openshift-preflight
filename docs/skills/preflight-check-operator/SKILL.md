@@ -58,15 +58,6 @@ preflight check operator registry.example.org/your-namespace/your-bundle:v1.0 \
   --channel=beta
 ```
 
-**Custom namespace and service account:**
-```bash
-export KUBECONFIG=/path/to/your/kubeconfig
-export PFLT_INDEXIMAGE=registry.example.org/your-namespace/your-index:v1.0
-preflight check operator registry.example.org/your-namespace/your-bundle:v1.0 \
-  --namespace=preflight-testing \
-  --serviceaccount=preflight-sa
-```
-
 ## Important Flags and Environment Variables
 
 ### Required
@@ -387,26 +378,15 @@ oc auth can-i '*' '*' --all-namespaces
 
 ### Namespace and RBAC Considerations
 
-By default, preflight uses the `default` namespace and `default` service account. For isolated testing:
+You do not create a namespace or service account for preflight. For each
+DeployableByOLM run, preflight creates a fresh install namespace named after
+the operator with a random suffix, plus a matching `<install-namespace>-target`
+namespace. It uses a service account named `pipeline` in those namespaces and
+deletes both namespaces when the run finishes.
 
-```bash
-# Create dedicated namespace
-oc create namespace preflight-testing
-
-# Create service account
-oc create serviceaccount preflight-sa -n preflight-testing
-
-# Grant necessary permissions
-oc create rolebinding preflight-admin \
-  --clusterrole=admin \
-  --serviceaccount=preflight-testing:preflight-sa \
-  -n preflight-testing
-
-# Run preflight with custom namespace/SA
-preflight check operator <bundle> \
-  --namespace=preflight-testing \
-  --serviceaccount=preflight-sa
-```
+Cluster-admin access via `KUBECONFIG` is required to create and delete these
+namespaces and the related role bindings. Do not reuse a fixed namespace for
+multiple parallel runs.
 
 ## Tips for Success
 
@@ -464,8 +444,7 @@ export PFLT_INDEXIMAGE=quay.io/myrepo/my-operator-index:v1.0.0
 echo "Running preflight operator checks..."
 preflight check operator quay.io/myrepo/my-operator-bundle:v1.0.0 \
   --loglevel=debug \
-  --channel=stable \
-  --namespace=preflight-testing
+  --channel=stable
 
 # Review results
 echo "Checking results..."

@@ -108,7 +108,7 @@ var _ = Describe("cmd package utility functions", func() {
 				BeforeEach(func() {
 					fs := afero.NewMemMapFs()
 					testViper.SetFs(fs)
-					configFile := `namespace: configspace
+					configFile := `channel: configchannel
 artifacts: configartifacts
 logfile: configlogfile
 loglevel: configloglevel`
@@ -123,7 +123,7 @@ loglevel: configloglevel`
 				})
 				It("should read all of the config", func() {
 					initConfig(testViper)
-					Expect(testViper.GetString("namespace")).To(Equal("configspace"))
+					Expect(testViper.GetString("channel")).To(Equal("configchannel"))
 					Expect(testViper.GetString("artifacts")).To(Equal("configartifacts"))
 					Expect(testViper.GetString("logfile")).To(Equal("configlogfile"))
 					Expect(testViper.GetString("loglevel")).To(Equal("configloglevel"))
