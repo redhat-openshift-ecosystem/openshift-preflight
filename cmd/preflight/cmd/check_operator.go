@@ -33,22 +33,6 @@ func checkOperatorCmd(runpreflight runPreflight) *cobra.Command {
 	}
 
 	viper := viper.Instance()
-	checkOperatorCmd.Flags().String("namespace", "", "Deprecated: this flag is no longer used.")
-	_ = viper.BindPFlag("namespace", checkOperatorCmd.Flags().Lookup("namespace"))
-	_ = checkOperatorCmd.Flags().MarkDeprecated("namespace", "scorecard integration has been removed, in favor of direct bundle validation")
-
-	checkOperatorCmd.Flags().String("serviceaccount", "", "Deprecated: this flag is no longer used.")
-	_ = viper.BindPFlag("serviceaccount", checkOperatorCmd.Flags().Lookup("serviceaccount"))
-	_ = checkOperatorCmd.Flags().MarkDeprecated("serviceaccount", "scorecard integration has been removed, in favor of direct bundle validation")
-
-	checkOperatorCmd.Flags().String("scorecard-image", "", "Deprecated: scorecard integration has been removed.")
-	_ = viper.BindPFlag("scorecard_image", checkOperatorCmd.Flags().Lookup("scorecard-image"))
-	_ = checkOperatorCmd.Flags().MarkDeprecated("scorecard-image", "scorecard integration has been removed, in favor of direct bundle validation")
-
-	checkOperatorCmd.Flags().String("scorecard-wait-time", "", "Deprecated: scorecard integration has been removed.")
-	_ = viper.BindPFlag("scorecard_wait_time", checkOperatorCmd.Flags().Lookup("scorecard-wait-time"))
-	_ = checkOperatorCmd.Flags().MarkDeprecated("scorecard-wait-time", "scorecard integration has been removed, in favor of direct bundle validation")
-
 	checkOperatorCmd.Flags().String("channel", "", "The name of the operator channel which is used by DeployableByOLM to deploy the operator.\n"+
 		"If empty, the default operator channel in bundle's annotations file is used.. (env: PFLT_CHANNEL)")
 	_ = viper.BindPFlag("channel", checkOperatorCmd.Flags().Lookup("channel"))
