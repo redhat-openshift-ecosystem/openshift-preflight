@@ -1,3 +1,6 @@
+// Package pyxis contains the Pyxis API types used by certification submission.
+//
+//go:generate go tool deepcopy-gen --output-file=zz_generated.deepcopy.go github.com/redhat-openshift-ecosystem/openshift-preflight/internal/pyxis
 package pyxis
 
 import (
@@ -6,6 +9,7 @@ import (
 	"github.com/redhat-openshift-ecosystem/openshift-preflight/internal/formatters"
 )
 
+// +k8s:deepcopy-gen=true
 type CertificationInput struct {
 	CertProject *CertProject
 	CertImage   *CertImage
@@ -14,12 +18,14 @@ type CertificationInput struct {
 	Artifacts   []Artifact
 }
 
+// +k8s:deepcopy-gen=true
 type CertificationResults struct {
 	CertProject *CertProject
 	CertImage   *CertImage
 	TestResults *TestResults
 }
 
+// +k8s:deepcopy-gen=true
 type CertImage struct {
 	ID                     string           `json:"_id,omitempty"`
 	Certified              bool             `json:"certified"`
@@ -37,12 +43,14 @@ type CertImage struct {
 	FreshnessGrades        []FreshnessGrade `json:"freshness_grades,omitempty"`
 }
 
+// +k8s:deepcopy-gen=false
 type FreshnessGrade struct {
 	Grade     string
 	StartDate time.Time
 	EndDate   time.Time
 }
 
+// +k8s:deepcopy-gen=true
 type ParsedData struct {
 	Architecture           string   `json:"architecture,omitempty"`
 	Command                string   `json:"command,omitempty"`
@@ -58,6 +66,7 @@ type ParsedData struct {
 	UncompressedLayerSizes []Layer  `json:"uncompressed_layer_sizes,omitempty"`
 }
 
+// +k8s:deepcopy-gen=true
 type Repository struct {
 	Published          bool   `json:"published" default:"false"`
 	PushDate           string `json:"push_date,omitempty"` // time.Now
@@ -67,22 +76,26 @@ type Repository struct {
 	ManifestListDigest string `json:"manifest_list_digest,omitempty"`
 }
 
+// +k8s:deepcopy-gen=true
 type Label struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`
 }
 
+// +k8s:deepcopy-gen=true
 type Tag struct {
 	AddedDate string `json:"added_date,omitempty"` // time.Now
 	Name      string `json:"name,omitempty"`
 }
 
+// +k8s:deepcopy-gen=true
 type RPMManifest struct {
 	ID      string `json:"_id,omitempty"`
 	ImageID string `json:"image_id,omitempty"`
 	RPMS    []RPM  `json:"rpms,omitempty"`
 }
 
+// +k8s:deepcopy-gen=true
 type RPM struct {
 	Architecture string `json:"architecture,omitempty"`
 	Gpg          string `json:"gpg,omitempty"`
@@ -95,6 +108,7 @@ type RPM struct {
 	Version      string `json:"version,omitempty"`
 }
 
+// +k8s:deepcopy-gen=true
 type CertProject struct {
 	ID                  string    `json:"_id,omitempty"`
 	CertificationStatus string    `json:"certification_status" default:"In Progress"`
@@ -104,6 +118,7 @@ type CertProject struct {
 	Type                string    `json:"type,omitempty"` // required
 }
 
+// +k8s:deepcopy-gen=false
 type CertRepository struct {
 	ID                string     `json:"_id,omitempty"`
 	Registry          string     `json:"registry,omitempty"`
@@ -123,6 +138,7 @@ func (cp CertProject) BundleProject() bool {
 	return cp.Container.Type == "operator bundle image"
 }
 
+// +k8s:deepcopy-gen=true
 type Container struct {
 	DockerConfigJSON string `json:"docker_config_json,omitempty"`
 	HostedRegistry   bool   `json:"hosted_registry,omitempty"`
@@ -134,11 +150,13 @@ type Container struct {
 	Privileged       bool   `json:"privileged,omitempty"`
 }
 
+// +k8s:deepcopy-gen=true
 type Layer struct {
 	LayerID string `json:"layer_id"`
 	Size    int64  `json:"size_bytes"`
 }
 
+// +k8s:deepcopy-gen=true
 type TestResults struct {
 	ID          string `json:"_id,omitempty"`
 	CertProject string `json:"cert_project,omitempty"`
@@ -148,6 +166,7 @@ type TestResults struct {
 	formatters.UserResponse
 }
 
+// +k8s:deepcopy-gen=true
 type Artifact struct {
 	ID          string `json:"_id"`
 	CertProject string `json:"cert_project"`
