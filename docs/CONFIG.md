@@ -22,7 +22,14 @@ is called.
 |`PFLT_INDEXIMAGE`|env|The index image to use when testing that an operator is `DeployableByOLM`|required|-|
 |`PFLT_DOCKERCONFIG`|env|The full path to a dockerconfigjson file, which is pushed to the target test cluster to access images in private repositories in the `DeployableByOLM`. If empty, no secret is created and the resource is assumed to be public.|optional|-|
 |`PFLT_CHANNEL`|env|The name of the operator channel which is used by `DeployableByOLM` to deploy the operator. If empty, the default operator channel in bundle's annotations file is used.|optional|-|
+|`PFLT_NAMESPACE_SUFFIX`|env|A fixed suffix appended to the namespaces that `DeployableByOLM` creates, so that resources can be created in those namespaces in advance. If empty, a random suffix is generated.|optional|-|
 
+
+The install namespace is `<appName>-<suffix>` and the target namespace is
+`<appName>-<suffix>-target`. `<appName>` is the bundle package name, with the `p-`
+prefix when the package name is not a DNS-1035 label. Preflight truncates `<appName>`
+to `55 - len(suffix)` characters so the target namespace stays within the 63-character
+DNS label limit. A reused namespace is not deleted during cleanup.
 
 For information on how to build an index image, see [BUILDING_AN_INDEX.md](BUILDING_AN_INDEX.md).
 

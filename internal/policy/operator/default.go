@@ -13,6 +13,11 @@ const (
 	// maxAppNameLen keeps the target namespace within the K8s DNS label limit
 	maxAppNameLen = validation.DNS1035LabelMaxLength - namespaceSuffixLen - len("-") - len(targetSuffix)
 
+	// maxNamespaceSuffixLen keeps room for at least one character of the app
+	// name, the joining hyphen, and the target suffix within the K8s DNS
+	// label limit.
+	maxNamespaceSuffixLen = validation.DNS1123LabelMaxLength - len("-") - len(targetSuffix) - 1
+
 	// secretName is the K8s secret name which stores the auth keys for the private registry access
 	secretName = "registry-auth-keys"
 

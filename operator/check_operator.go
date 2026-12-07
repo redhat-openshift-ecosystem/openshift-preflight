@@ -91,6 +91,7 @@ func (c *operatorCheck) resolve(ctx context.Context) error {
 		IndexImage:          c.indeximage,
 		DockerConfig:        c.dockerConfigFilePath,
 		Channel:             c.operatorChannel,
+		NamespaceSuffix:     c.namespaceSuffix,
 		Kubeconfig:          c.kubeconfig,
 		CSVTimeout:          c.csvTimeout,
 		SubscriptionTimeout: c.subscriptionTimeout,
@@ -115,6 +116,15 @@ func (c operatorCheck) List(ctx context.Context) (policy.Policy, []check.Check, 
 func WithOperatorChannel(ch string) Option {
 	return func(oc *operatorCheck) {
 		oc.operatorChannel = ch
+	}
+}
+
+// WithNamespaceSuffix configures a predefined suffix appended to the deploy
+// namespaces instead of a randomly generated one. An empty value implies that
+// a random suffix should be generated.
+func WithNamespaceSuffix(namespaceSuffix string) Option {
+	return func(oc *operatorCheck) {
+		oc.namespaceSuffix = namespaceSuffix
 	}
 }
 
@@ -158,6 +168,7 @@ type operatorCheck struct {
 	indeximage string
 	// optional
 	operatorChannel      string
+	namespaceSuffix      string
 	dockerConfigFilePath string
 	insecure             bool
 	checks               []check.Check

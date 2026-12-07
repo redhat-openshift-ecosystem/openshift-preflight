@@ -646,10 +646,10 @@ func convertLabels(imageLabels map[string]string) []pyxis.Label {
 
 // OperatorCheckConfig contains configuration relevant to an individual check's execution.
 type OperatorCheckConfig struct {
-	IndexImage, DockerConfig, Channel string
-	Kubeconfig                        []byte
-	CSVTimeout                        time.Duration
-	SubscriptionTimeout               time.Duration
+	IndexImage, DockerConfig, Channel, NamespaceSuffix string
+	Kubeconfig                                         []byte
+	CSVTimeout                                         time.Duration
+	SubscriptionTimeout                                time.Duration
 }
 
 // InitializeOperatorChecks returns opeartor checks for policy p give cfg.
@@ -657,7 +657,7 @@ func InitializeOperatorChecks(ctx context.Context, p policy.Policy, cfg Operator
 	switch p {
 	case policy.PolicyOperator:
 		return []check.Check{
-			operatorpol.NewDeployableByOlmCheck(cfg.IndexImage, cfg.DockerConfig, cfg.Channel, operatorpol.WithCSVTimeout(cfg.CSVTimeout), operatorpol.WithSubscriptionTimeout(cfg.SubscriptionTimeout)),
+			operatorpol.NewDeployableByOlmCheck(cfg.IndexImage, cfg.DockerConfig, cfg.Channel, operatorpol.WithCSVTimeout(cfg.CSVTimeout), operatorpol.WithSubscriptionTimeout(cfg.SubscriptionTimeout), operatorpol.WithNamespaceSuffix(cfg.NamespaceSuffix)),
 			operatorpol.NewValidateOperatorBundleCheck(),
 			operatorpol.NewCertifiedImagesCheck(pyxis.NewPyxisClient(
 				check.DefaultPyxisHost,

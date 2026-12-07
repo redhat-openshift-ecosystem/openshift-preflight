@@ -64,6 +64,10 @@ func (ro *ReadOnlyConfig) Channel() string {
 	return ro.cfg.Channel
 }
 
+func (ro *ReadOnlyConfig) NamespaceSuffix() string {
+	return ro.cfg.NamespaceSuffix
+}
+
 func (ro *ReadOnlyConfig) Artifacts() string {
 	return ro.cfg.Artifacts
 }

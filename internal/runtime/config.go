@@ -34,6 +34,7 @@ type Config struct {
 	Konflux                  bool
 	// Operator-Specific Fields
 	Channel             string
+	NamespaceSuffix     string
 	IndexImage          string
 	Kubeconfig          string
 	CSVTimeout          time.Duration
@@ -81,6 +82,7 @@ func (c *Config) storeContainerPolicyConfiguration(vcfg viper.Viper) {
 func (c *Config) storeOperatorPolicyConfiguration(vcfg viper.Viper) {
 	c.Kubeconfig = os.Getenv("KUBECONFIG")
 	c.Channel = vcfg.GetString("channel")
+	c.NamespaceSuffix = vcfg.GetString("namespace_suffix")
 	c.IndexImage = vcfg.GetString("indeximage")
 	c.CSVTimeout = vcfg.GetDuration("csv_timeout")
 	c.SubscriptionTimeout = vcfg.GetDuration("subscription_timeout")

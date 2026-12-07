@@ -17,9 +17,11 @@ var _ = Describe("Operator Check initialization", func() {
 			kubeconfig := []byte(kubeconfigContents)
 			indeximage := "indeximage:latest"
 			operatorChannel := "operatorchannel"
+			namespaceSuffix := "namespacesuffix"
 			dockerConfigFilePath := "dockerconfigfilepath"
 			c := NewCheck(image, indeximage, kubeconfig,
 				WithOperatorChannel(operatorChannel),
+				WithNamespaceSuffix(namespaceSuffix),
 				WithDockerConfigJSONFromFile(dockerConfigFilePath),
 				WithInsecureConnection(),
 			)
@@ -28,6 +30,7 @@ var _ = Describe("Operator Check initialization", func() {
 			Expect(c.kubeconfig).To(Equal([]byte(kubeconfigContents)))
 			Expect(c.indeximage).To(Equal(indeximage))
 			Expect(c.operatorChannel).To(Equal(operatorChannel))
+			Expect(c.namespaceSuffix).To(Equal(namespaceSuffix))
 			Expect(c.dockerConfigFilePath).To(Equal(dockerConfigFilePath))
 			Expect(c.insecure).To(BeTrue(), "insecure flag should be true when WithInsecureConnection is used")
 		})
