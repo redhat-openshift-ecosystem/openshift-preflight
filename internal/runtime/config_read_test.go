@@ -26,6 +26,7 @@ var _ = Describe("Runtime ReadOnlyConfig test", func() {
 			Platform:                 "s390x",
 			Insecure:                 true,
 			Channel:                  "channel",
+			NamespaceSuffix:          "namespacesuffix",
 			IndexImage:               "indeximg",
 			Kubeconfig:               "kubeconfig",
 			CSVTimeout:               180 * time.Second,
@@ -48,6 +49,7 @@ var _ = Describe("Runtime ReadOnlyConfig test", func() {
 			Expect(cro.Platform()).To(Equal("s390x"))
 			Expect(cro.Insecure()).To(BeTrue())
 			Expect(cro.Channel()).To(Equal("channel"))
+			Expect(cro.NamespaceSuffix()).To(Equal("namespacesuffix"))
 			Expect(cro.IndexImage()).To(Equal("indeximg"))
 			Expect(cro.Kubeconfig()).To(Equal("kubeconfig"))
 			Expect(cro.CSVTimeout()).To(Equal(180 * time.Second))

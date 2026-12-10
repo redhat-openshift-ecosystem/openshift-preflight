@@ -38,6 +38,7 @@ type containerConfig interface {
 type operatorConfig interface {
 	IsBundle() bool
 	Channel() string
+	NamespaceSuffix() string
 	Kubeconfig() string
 	IndexImage() string
 }

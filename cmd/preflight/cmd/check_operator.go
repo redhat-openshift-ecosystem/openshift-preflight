@@ -37,6 +37,12 @@ func checkOperatorCmd(runpreflight runPreflight) *cobra.Command {
 		"If empty, the default operator channel in bundle's annotations file is used.. (env: PFLT_CHANNEL)")
 	_ = viper.BindPFlag("channel", checkOperatorCmd.Flags().Lookup("channel"))
 
+	checkOperatorCmd.Flags().String("namespace-suffix", "", "A predefined suffix appended to the namespaces created by DeployableByOLM, allowing\n"+
+		"resources to be created in the deploy namespace in advance. Use a unique suffix to\n"+
+		"avoid collisions with other runs. If empty, a random suffix is generated.\n"+
+		"(env: PFLT_NAMESPACE_SUFFIX)")
+	_ = viper.BindPFlag("namespace_suffix", checkOperatorCmd.Flags().Lookup("namespace-suffix"))
+
 	checkOperatorCmd.Flags().Duration("csv-timeout", 0, "The Duration of time to wait for the ClusterServiceVersion to become healthy.\n"+
 		"If empty the default of 180s will be used. (env: PFLT_CSV_TIMEOUT)")
 	_ = viper.BindPFlag("csv_timeout", checkOperatorCmd.Flags().Lookup("csv-timeout"))
@@ -155,6 +161,10 @@ func generateOperatorCheckOptions(cfg *runtime.Config) []operator.Option {
 
 	if cfg.Channel != "" {
 		opts = append(opts, operator.WithOperatorChannel(cfg.Channel))
+	}
+
+	if cfg.NamespaceSuffix != "" {
+		opts = append(opts, operator.WithNamespaceSuffix(cfg.NamespaceSuffix))
 	}
 
 	if cfg.Insecure {

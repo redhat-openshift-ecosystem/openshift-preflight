@@ -70,7 +70,16 @@ type DeployableByOlmCheck struct {
 	validImages         bool
 	csvTimeout          time.Duration
 	subscriptionTimeout time.Duration
-	namespaceSuffix     func(int) string
+	// namespaceSuffix generates the random suffix appended to namespaces
+	// to avoid collisions.
+	namespaceSuffix func(int) string
+	// customNamespaceSuffix is optional. If not empty, it is used instead
+	// of a randomly generated suffix when naming the deploy namespaces.
+	customNamespaceSuffix string
+	// createdNamespaces records the namespaces that this check created.
+	// Cleanup deletes only these namespaces, so resources in a reused
+	// namespace are kept.
+	createdNamespaces []string
 }
 
 func (p *DeployableByOlmCheck) initClient() error {
@@ -141,6 +150,15 @@ func WithCSVTimeout(csvTimeout time.Duration) Option {
 func WithSubscriptionTimeout(subscriptionTimeout time.Duration) Option {
 	return func(oc *DeployableByOlmCheck) {
 		oc.subscriptionTimeout = subscriptionTimeout
+	}
+}
+
+// WithNamespaceSuffix configures a predefined suffix to append to the deploy
+// namespaces instead of a randomly generated one. An empty value implies that
+// a random suffix should be generated.
+func WithNamespaceSuffix(namespaceSuffix string) Option {
+	return func(oc *DeployableByOlmCheck) {
+		oc.customNamespaceSuffix = namespaceSuffix
 	}
 }
 
@@ -335,9 +353,30 @@ func (p *DeployableByOlmCheck) operatorMetadata(ctx context.Context, bundleRef i
 		deploymentNames = append(deploymentNames, deployment.Name)
 	}
 
+	// a user-provided suffix is appended to the app name after a hyphen, so
+	// the suffix does not need to start with a letter. DNS-1123 is the
+	// correct check: it accepts a leading digit, like some suffixes that
+	// rand.String generates, and it keeps the generated namespaces valid.
+	if p.customNamespaceSuffix != "" {
+		if msgs := validation.IsDNS1123Label(p.customNamespaceSuffix); len(msgs) != 0 {
+			return nil, fmt.Errorf("invalid namespace suffix %q: %s", p.customNamespaceSuffix, strings.Join(msgs, ", "))
+		}
+		if len(p.customNamespaceSuffix) > maxNamespaceSuffixLen {
+			return nil, fmt.Errorf("invalid namespace suffix %q: must be at most %d characters to keep the generated namespaces within the DNS-1123 label limit", p.customNamespaceSuffix, maxNamespaceSuffixLen)
+		}
+	}
+
+	suffix := p.customNamespaceSuffix
+	if suffix == "" {
+		suffix = p.namespaceSuffix(namespaceSuffixLen)
+	}
+
 	namespace := appName[:min(len(appName), maxAppNameLen)]
-	if suffix := p.namespaceSuffix(namespaceSuffixLen); suffix != "" {
-		namespace = fmt.Sprintf("%s-%s", namespace, suffix)
+	if suffix != "" {
+		// recompute the truncation point so the resulting namespaces stay
+		// within the DNS-1123 label limit regardless of the suffix length
+		maxLen := validation.DNS1123LabelMaxLength - len(suffix) - len("-") - len(targetSuffix)
+		namespace = fmt.Sprintf("%s-%s", appName[:min(len(appName), maxLen)], suffix)
 	}
 
 	return &operatorData{
@@ -355,14 +394,14 @@ func (p *DeployableByOlmCheck) operatorMetadata(ctx context.Context, bundleRef i
 func (p *DeployableByOlmCheck) setUp(ctx context.Context, operatorData *operatorData) error {
 	logger := logr.FromContextOrDiscard(ctx)
 
-	if _, err := p.openshiftClient.CreateNamespace(ctx, operatorData.InstallNamespace); err != nil && !errors.Is(err, openshift.ErrAlreadyExists) {
-		//coverage:ignore
-		return err
-	}
+	p.createdNamespaces = nil
+	logger.Info("using namespaces for the operator install", "install", operatorData.InstallNamespace, "target", operatorData.TargetNamespace)
 
-	if _, err := p.openshiftClient.CreateNamespace(ctx, operatorData.TargetNamespace); err != nil && !errors.Is(err, openshift.ErrAlreadyExists) {
-		//coverage:ignore
-		return err
+	for _, name := range []string{operatorData.InstallNamespace, operatorData.TargetNamespace} {
+		if err := p.ensureNamespace(ctx, name); err != nil {
+			//coverage:ignore
+			return err
+		}
 	}
 
 	dockerconfig := p.dockerConfig
@@ -464,6 +503,26 @@ func (p *DeployableByOlmCheck) setUp(ctx context.Context, operatorData *operator
 		//coverage:ignore
 		return err
 	}
+	return nil
+}
+
+// ensureNamespace creates the namespace and records it for cleanup. If the
+// namespace already exists, the check reuses it and does not record it, so
+// cleanup keeps the resources in that namespace.
+func (p *DeployableByOlmCheck) ensureNamespace(ctx context.Context, name string) error {
+	if _, err := p.openshiftClient.CreateNamespace(ctx, name); err != nil {
+		if !errors.Is(err, openshift.ErrAlreadyExists) {
+			return err
+		}
+		if p.customNamespaceSuffix != "" {
+			// logr has no warning level, so log at info level with a prefix,
+			// as the other warnings in this package do.
+			logr.FromContextOrDiscard(ctx).Info("warning: namespace already exists and will be reused because a custom namespace suffix is set; stale resources in this namespace can change the result, and the namespace will not be deleted during cleanup", "namespace", name)
+		}
+		return nil
+	}
+
+	p.createdNamespaces = append(p.createdNamespaces, name)
 	return nil
 }
 
@@ -784,8 +843,9 @@ func (p *DeployableByOlmCheck) cleanUp(ctx context.Context, operatorData operato
 		_ = p.openshiftClient.DeleteRoleBinding(ctx, fmt.Sprintf("%s:%s:%s", operatorServiceAccount, operatorNamespace, registryViewerRole), indexImageNamespace)
 		_ = p.openshiftClient.DeleteRoleBinding(ctx, fmt.Sprintf("%s:%s:%s", operatorServiceAccount, operatorNamespace, imagePullerRole), indexImageNamespace)
 	}
-	_ = p.openshiftClient.DeleteNamespace(ctx, operatorData.InstallNamespace)
-	_ = p.openshiftClient.DeleteNamespace(ctx, operatorData.TargetNamespace)
+	for _, name := range p.createdNamespaces {
+		_ = p.openshiftClient.DeleteNamespace(ctx, name)
+	}
 }
 
 func (p *DeployableByOlmCheck) writeToFile(ctx context.Context, data any) error {

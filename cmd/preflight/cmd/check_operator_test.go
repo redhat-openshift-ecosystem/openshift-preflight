@@ -219,5 +219,14 @@ var _ = Describe("Check Operator", func() {
 			opts := generateOperatorCheckOptions(cfg)
 			Expect(opts).To(HaveLen(len(baseOpts) + 2))
 		})
+
+		It("should include the namespace suffix option when NamespaceSuffix is set", func() {
+			cfg := &runtime.Config{
+				NamespaceSuffix: "mysuf",
+			}
+			baseOpts := generateOperatorCheckOptions(&runtime.Config{})
+			opts := generateOperatorCheckOptions(cfg)
+			Expect(opts).To(HaveLen(len(baseOpts) + 1))
+		})
 	})
 })

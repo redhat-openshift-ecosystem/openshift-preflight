@@ -69,6 +69,7 @@ preflight check operator registry.example.org/your-namespace/your-bundle:v1.0 \
 
 ### Operator Configuration
 - `--channel` / `PFLT_CHANNEL`: Operator channel name for DeployableByOLM check (uses default channel from bundle annotations if empty)
+- `--namespace-suffix` / `PFLT_NAMESPACE_SUFFIX`: Fixed suffix for the namespaces that DeployableByOLM creates (default: random). Use this flag to pre-create resources, such as an image pull secret, in the deploy namespace. The install namespace is `<appName>-<suffix>` and the target namespace is `<appName>-<suffix>-target`. `<appName>` is the bundle package name, prefixed with `p-` if the package name is not a DNS-1035 label, then truncated to `55 - len(suffix)` characters. Example: with suffix `mysuf`, `<appName>` is at most 50 characters.
 
 ### Output and Logging
 - `--artifacts` / `PFLT_ARTIFACTS`: Where artifacts are written (default: `artifacts/`)
