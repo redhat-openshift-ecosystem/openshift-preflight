@@ -24,6 +24,9 @@ jobs:
       with:
         go-version-file: go.mod
 
+    - name: Verify generated code
+      run: make generate
+
     - name: Tidy
       run: make tidy
 

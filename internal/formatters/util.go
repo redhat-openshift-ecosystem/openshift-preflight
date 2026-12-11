@@ -1,3 +1,6 @@
+// Package formatters contains user-facing result formatters.
+//
+//go:generate go tool deepcopy-gen --output-file=zz_generated.deepcopy.go github.com/redhat-openshift-ecosystem/openshift-preflight/internal/formatters
 package formatters
 
 import (
@@ -79,6 +82,7 @@ func getResponse(r certification.Results) UserResponse {
 }
 
 // UserResponse is the standard user-facing response.
+// +k8s:deepcopy-gen=true
 type UserResponse struct {
 	Image             string                 `json:"image" xml:"image"`
 	Passed            bool                   `json:"passed" xml:"passed"`
@@ -88,6 +92,7 @@ type UserResponse struct {
 }
 
 // ResultsText represents the results of check execution against the asset.
+// +k8s:deepcopy-gen=true
 type ResultsText struct {
 	Passed   []CheckExecutionInfo `json:"passed" xml:"passed"`
 	Failed   []CheckExecutionInfo `json:"failed" xml:"failed"`
@@ -97,6 +102,7 @@ type ResultsText struct {
 
 // CheckExecutionInfo contains all possible output fields that a user might see in their result.
 // Empty fields will be omitted.
+// +k8s:deepcopy-gen=true
 type CheckExecutionInfo struct {
 	Name             string  `json:"name,omitempty" xml:"name,omitempty"`
 	ElapsedTime      float64 `json:"elapsed_time" xml:"elapsed_time"`

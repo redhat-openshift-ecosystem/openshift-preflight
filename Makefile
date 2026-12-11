@@ -60,6 +60,11 @@ tidy:
 	go mod tidy
 	git diff --exit-code
 
+.PHONY: generate
+generate:
+	go generate ./internal/formatters ./internal/pyxis
+	git diff --exit-code
+
 .PHONY: image-build
 image-build:
 	$(IMAGE_BUILDER) build --build-arg release_tag=$(RELEASE_TAG) --build-arg preflight_commit=$(VERSION) -t $(IMAGE_REPO)/preflight:$(VERSION) .
@@ -80,7 +85,7 @@ cover: go-ignore-cov
 	 $$(go list ./... | grep -v e2e) \
 	 -race \
 	 -cover -coverprofile=coverage.out
-	$(GO_IGNORE_COV) --file coverage.out --ignore-empty
+	$(GO_IGNORE_COV) --file coverage.out --ignore-empty --exclude-globs '**/zz_generated.deepcopy.go'
 	@totalCoverage=$$(go tool cover -func=coverage.out | grep total | grep -Eo '[0-9]+\.[0-9]+'); \
 	if [ "$$totalCoverage" != "100.0" ]; then \
 		echo "Coverage is $${totalCoverage}%, expected 100.0%"; \
